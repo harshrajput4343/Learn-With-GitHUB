@@ -316,9 +316,11 @@ ALTER TABLE hostel
 RENAME TO hstl;
 ```
 
+### Using CASE Statement
+```sql
 select name, price,
 CASE when (price >1000) then 'Expensive'
 	 when (price between 500 and 1000) then 'moderate'
 ELSE 'cheaper'
 END As price_tag from products
-
+```
