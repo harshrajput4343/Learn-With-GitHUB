@@ -324,3 +324,5 @@ CASE when (price >1000) then 'Expensive'
 ELSE 'cheaper'
 END As price_tag from products
 ```
+
+### 
