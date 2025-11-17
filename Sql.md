@@ -6,6 +6,10 @@
 - [Query Techniques](#query-techniques)
 - [Aggregation Functions](#aggregation-functions)
 - [Practice Queries](#practice-queries)
+- [Table Modification (ALTER TABLE)](#table-modification-alter-table)
+- [Conditional Logic (CASE Statements)](#conditional-logic-case-statements)
+- [Relationships & Foreign Keys](#relationships--foreign-keys)
+- [JOIN Operations](#join-operations)
 
 ---
 
@@ -316,13 +320,179 @@ ALTER TABLE hostel
 RENAME TO hstl;
 ```
 
-### Using CASE Statement
+---
+
+## Conditional Logic (CASE Statements)
+
+### Basic CASE Statement - Price Categories
+Categorize products based on price ranges:
+
 ```sql
-select name, price,
-CASE when (price >1000) then 'Expensive'
-	 when (price between 500 and 1000) then 'moderate'
-ELSE 'cheaper'
-END As price_tag from products
+SELECT name, price,
+    CASE 
+        WHEN price > 1000 THEN 'Expensive'
+        WHEN price BETWEEN 500 AND 1000 THEN 'Moderate'
+        ELSE 'Cheaper'
+    END AS price_tag 
+FROM products;
 ```
 
-### 
+### CASE with UPDATE - Availability Status
+Add a new column and update based on a condition:
+
+```sql
+-- First, add the new column
+ALTER TABLE products
+ADD COLUMN availability_status text;
+
+-- Update values using CASE statement
+UPDATE products 
+SET availability_status = 
+    CASE 
+        WHEN is_available THEN 'In Stock'
+        ELSE 'Out Of Stock'
+    END;
+```
+
+### CASE with Stock Levels
+Categorize products by stock quantity:
+
+```sql
+SELECT name, stock_quantity,
+    CASE 
+        WHEN stock_quantity > 100 THEN 'High Quantity'
+        WHEN stock_quantity BETWEEN 30 AND 100 THEN 'Medium Quantity'
+        ELSE 'Low Quantity'
+    END AS level
+FROM products;
+```
+
+---
+
+## Relationships & Foreign Keys
+
+### Creating Parent Table (Students)
+Create the main table with a primary key:
+
+```sql
+CREATE TABLE students (
+    student_id serial PRIMARY KEY,
+    name VARCHAR(100) NOT NULL
+);
+```
+
+### Creating Child Table (Marks)
+Create a related table with a foreign key reference:
+
+```sql
+CREATE TABLE marks(
+    mark_id serial PRIMARY KEY,
+    student_id int,
+    subject VARCHAR(50),
+    marks INT,
+    FOREIGN KEY (student_id) REFERENCES students(student_id)
+);
+```
+
+### Inserting Parent Records
+Add student records first:
+
+```sql
+INSERT INTO students(name)
+VALUES ('akash'), ('harsh'), ('anjali');
+
+SELECT * FROM students;
+```
+
+### Inserting Child Records with Foreign Keys
+Add marks records that reference existing students:
+
+```sql
+INSERT INTO marks (student_id, subject, marks)
+VALUES 
+    -- Student 1 marks
+    (1, 'english', 69),
+    (1, 'maths', 91),
+    (1, 'hindi', 94),
+    
+    -- Student 2 marks
+    (2, 'english', 59),
+    (2, 'maths', 88),
+    (2, 'hindi', 74),
+    
+    -- Student 3 marks
+    (3, 'english', 59),
+    (3, 'maths', 88),
+    (3, 'hindi', 54);
+```
+
+---
+
+## JOIN Operations
+
+### INNER JOIN - Matching Records Only
+Retrieve data where records exist in both tables:
+
+```sql
+SELECT s.name, m.subject, m.marks 
+FROM students s 
+JOIN marks m ON s.student_id = m.student_id
+WHERE s.name = 'anjali';
+```
+
+### LEFT JOIN - All Left Table Records
+Get all students, even those without marks:
+
+```sql
+-- First, add a student without marks
+INSERT INTO students (name)
+VALUES ('Harsh Kumar');
+
+-- Left join shows all students
+SELECT s.name, m.subject, m.marks 
+FROM students s 
+LEFT JOIN marks m ON s.student_id = m.student_id;
+```
+
+**Result**: All students appear, including 'Harsh Kumar' with NULL marks.
+
+### RIGHT JOIN - All Right Table Records
+Get all marks, even those without matching students:
+
+```sql
+-- First, add marks with invalid student reference (if allowed)
+INSERT INTO marks (student_id, subject, marks)
+VALUES (4, 'hindi', 54);
+
+-- Right join shows all marks
+SELECT s.name, m.subject, m.marks 
+FROM students s 
+RIGHT JOIN marks m ON s.student_id = m.student_id;
+```
+
+**Result**: All marks appear, including orphaned records with NULL student names.
+
+### FULL OUTER JOIN - All Records from Both Tables
+Get all students and all marks, regardless of matches:
+
+```sql
+-- Add another student without marks
+INSERT INTO students (name)
+VALUES ('Apurv Aryan');
+
+-- Full join shows everything
+SELECT s.name, m.subject, m.marks 
+FROM students s 
+FULL JOIN marks m ON s.student_id = m.student_id;
+```
+
+**Result**: Shows all students (even without marks) and all marks (even without matching students).
+
+### JOIN Types Comparison
+
+| JOIN Type | Description | Use Case |
+|-----------|-------------|----------|
+| **INNER JOIN** | Only matching records | Find students with marks |
+| **LEFT JOIN** | All left + matching right | Find all students, show marks if available |
+| **RIGHT JOIN** | All right + matching left | Find all marks, show students if available |
+| **FULL OUTER JOIN** | All from both tables | Complete picture of students and marks |
