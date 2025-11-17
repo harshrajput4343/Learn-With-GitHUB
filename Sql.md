@@ -497,5 +497,5 @@ FULL JOIN marks m ON s.student_id = m.student_id;
 | **RIGHT JOIN** | All right + matching left | Find all marks, show students if available |
 | **FULL OUTER JOIN** | All from both tables | Complete picture of students and marks |
 
-##
+###
 ---
