@@ -24,6 +24,7 @@ VALUES ('ankit', 22, 'A'),
        ('ankur', 22, 'A');
 
 SELECT * FROM students;
+
 SELECT name FROM students WHERE age = 22;
 ```
 
@@ -35,6 +36,7 @@ UPDATE students
 SET age = 17
 WHERE name = 'ankit';
 
+
 SELECT * FROM students;
 ```
 
@@ -44,6 +46,7 @@ Delete specific records from a table:
 ```sql
 DELETE FROM students
 WHERE name = 'ankur';
+
 
 SELECT * FROM students;
 ```
@@ -63,9 +66,13 @@ CREATE TABLE numbers(
     rating real
 );
 
+
+
 INSERT INTO numbers(age, price, rating)
 VALUES (23, 23.45, 43),
        (34, 54.65, 543);
+
+
 
 SELECT * FROM numbers;
 ```
@@ -79,6 +86,8 @@ CREATE TABLE strings(
     email varchar(50),
     bio text
 );
+
+
 
 INSERT INTO strings
 VALUES ('vbh45', 'harsh@gmail.com', 'i am best ai engineer');
@@ -97,6 +106,8 @@ CREATE TABLE random(
     created_at date DEFAULT now(),
     age int CHECK (age >= 18)
 );
+
+
 
 INSERT INTO random (name, age)
 VALUES ('akash', 24);
@@ -198,6 +209,8 @@ SELECT name, price
 FROM products 
 ORDER BY price ASC 
 LIMIT 1;
+
+
 
 -- Approach 2: Using Subquery
 SELECT name, price 
@@ -345,6 +358,8 @@ Add a new column and update based on a condition:
 ALTER TABLE products
 ADD COLUMN availability_status text;
 
+
+
 -- Update values using CASE statement
 UPDATE products 
 SET availability_status = 
@@ -401,6 +416,9 @@ Add student records first:
 INSERT INTO students(name)
 VALUES ('akash'), ('harsh'), ('anjali');
 
+
+
+
 SELECT * FROM students;
 ```
 
@@ -414,11 +432,16 @@ VALUES
     (1, 'english', 69),
     (1, 'maths', 91),
     (1, 'hindi', 94),
-    
+
+
+
     -- Student 2 marks
     (2, 'english', 59),
     (2, 'maths', 88),
     (2, 'hindi', 74),
+
+
+
     
     -- Student 3 marks
     (3, 'english', 59),
@@ -448,6 +471,8 @@ Get all students, even those without marks:
 INSERT INTO students (name)
 VALUES ('Harsh Kumar');
 
+
+
 -- Left join shows all students
 SELECT s.name, m.subject, m.marks 
 FROM students s 
@@ -463,6 +488,8 @@ Get all marks, even those without matching students:
 -- First, add marks with invalid student reference (if allowed)
 INSERT INTO marks (student_id, subject, marks)
 VALUES (4, 'hindi', 54);
+
+
 
 -- Right join shows all marks
 SELECT s.name, m.subject, m.marks 
